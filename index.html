@@ -106,8 +106,6 @@ table.rk .bar div{height:100%;border-radius:4px}
     <div class="bar"><div class="bar" id="coChips"></div><select id="mSel"></select></div>
   </div>
   <div class="kpis" id="kpis"></div>
-  <div class="card" style="margin-top:10px"><h3 style="--c:var(--red)"><i></i>إدارة المخاطر<small>اضغط على أي بند لعرض تفاصيله</small></h3>
-    <table class="d rk" id="riskT"></table></div>
   <div class="grid">
     <div class="card"><h3 style="--c:var(--blue)"><i></i>الأرصدة المدينة شهرياً<small>اضغط على شهر لاختياره</small></h3><canvas id="cDr" class="sm"></canvas><div class="wfh">الرواتب الشهرية<span style="float:left">بالمليون</span></div><canvas id="cSal" class="sm"></canvas></div>
     <div class="card"><h3><i></i>الأرصدة الدائنة شهرياً<small>اضغط على شهر لاختياره</small></h3><canvas id="cCr" class="sm"></canvas><div class="wfh">التكاليف الثابتة شهرياً<span style="float:left">بالمليون • اضغط على شهر للتفاصيل</span></div><canvas id="cFix" class="sm"></canvas></div>
@@ -131,6 +129,8 @@ table.rk .bar div{height:100%;border-radius:4px}
         <div style="flex:1.3 1 460px;min-width:0"><div class="leg">حسب المدعي • اضغط على أي قضية للتفاصيل</div><div class="list" id="caseList" style="max-height:none"></div></div>
       </div></div>
   </div>
+  <div class="card" style="max-width:1400px;margin:10px auto 0;width:calc(100% - 36px)"><h3 style="--c:var(--red)"><i></i>إدارة المخاطر<small>اضغط على أي بند لعرض تفاصيله</small></h3>
+    <table class="d rk" id="riskT"></table></div>
   <div class="card dt" style="max-width:1400px;margin:10px auto 20px;width:calc(100% - 36px)">
     <h3 style="--c:var(--purple)"><i></i>بيانات الموردين والعملاء<small id="dtInfo"></small></h3>
     <div class="dtbar">
