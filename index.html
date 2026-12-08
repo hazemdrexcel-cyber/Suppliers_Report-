@@ -540,8 +540,8 @@ function drillElec(mi,cat='بريد كهرباء مياة',title='الكهربا
   const rows=CST.lines.filter(l=>l[3]===ci&&(!kw||l[2].includes(kw))&&(cf<0||l[1]===cf)&&Math.abs(lv(l,mi))>0.005).map(l=>[CST.cos[l[1]],l[4]===0?'ثابتة':'متغيرة',l[0],l[2],lv(l,mi)]);
   openM(`${title} – ${mi<0?'يناير–سبتمبر 2026':MO[mi]+' 2026'}`,`${coTxt()} • ${kw?'حسابات «'+kw+'» من تصنيف «'+cat+'»':'تصنيف «'+cat+'»'} • ملف التكاليف`,[{l:'الشركة'},{l:'النوع'},{l:'رقم الحساب'},{l:'البيان'},{l:'المبلغ',n:1}],rows,{color:'#dc2626',group:0})}
 function drawRisk(){
-  const curYM=new Date().toISOString().slice(0,7);let ii=INST.months.indexOf(curYM);if(ii<0)ii=INST.months.findIndex(m=>m>curYM);
-  const instCur=ii>=0?INST.contracts.reduce((s,c)=>s+c.vals[ii],0):null,instRem=INST.contracts.reduce((s,c)=>s+c.vals.reduce((a,v,i)=>a+(INST.months[i]>=curYM?v:0),0),0);
+  const curYM='2026-'+String(S.m+1).padStart(2,'0');let ii=INST.months.indexOf(curYM);
+  const instCur=ii>=0?INST.contracts.reduce((s,c)=>s+c.vals[ii],0):0,instRem=INST.contracts.reduce((s,c)=>s+c.vals.reduce((a,v,i)=>a+(INST.months[i]>=curYM?v:0),0),0);
   const o=n=>{const x=OTH.find(z=>z[0]===n);return x?x[1]:null};
   const catR=(cat,kw)=>{const ci=CST.cats.indexOf(cat);if(ci<0)return {v:null};let mi=S.riskAll?-1:(S.m<=8&&CST.fix[S.m]!=null?S.m:8);const cf=costCo();
     const sum=ty=>CST.lines.reduce((s,l)=>s+(l[3]===ci&&l[4]===ty&&(!kw||l[2].includes(kw))&&(cf<0||l[1]===cf)?lv(l,mi):0),0);const f=sum(0),v=sum(1);
@@ -552,7 +552,7 @@ function drawRisk(){
   const L={high:{n:'مرتفعة',c:'#dc2626'},mid:{n:'متوسطة',c:'#f59e0b'},low:{n:'منخفضة',c:'#16a34a'}};
   const R=[
     {l:'high',n:'الكهرباء',v:elc.v,note:elc.note,go:()=>drillElec(elc.mi,elc.cat,'الكهرباء (بريد كهرباء مياة)')},
-    {l:'high',n:'الأقساط',v:instCur,note:ii>=0?`قسط ${ymFull(INST.months[ii])} • المتبقي حتى ${ymFull(INST.months[INST.months.length-1])}: ${fM(instRem)}`:'',go:()=>ii>=0&&drillInst(ii)},
+    {l:'high',n:'الأقساط',v:instCur,note:ii>=0?`قسط ${ymFull(INST.months[ii])} • المتبقي حتى ${ymFull(INST.months[INST.months.length-1])}: ${fM(instRem)}`:`لا توجد أقساط في ${MO[S.m]} 2026 (الجدول يبدأ ${ymFull(INST.months[0])})`,go:()=>{const k=ii>=0?ii:INST.months.findIndex(m=>m>=curYM);if(k>=0)drillInst(k)}},
     {l:'high',n:'الديزل',v:dsl.v,note:dsl.note,go:()=>drillElec(dsl.mi,dsl.cat,'الديزل (محروقات وزيوت)')},
     {l:'high',n:'الإقامات',v:o('الإقامات'),note:'مبلغ مستحق',go:()=>drillOth('الإقامات')},
     {l:'high',n:'الرواتب',v:o('الرواتب'),note:'مبلغ مستحق',go:()=>drillOth('الرواتب')},
@@ -560,7 +560,7 @@ function drawRisk(){
     {l:'low',n:'أعمار الديون أكبر من 180 يوم',v:ag[5],note:agS?`${ISO((ag[5]/agS*100).toFixed(1)+'%')} من إجمالي ديون الموردين (${fM(agS)})${D.agingDate?' • بتاريخ '+D.agingDate:''}`:'',go:()=>drillAging(5)},
   ];
   const mx=Math.max(...R.map(r=>r.v||0));let h=`<thead><tr><th style="text-align:center">مستوى الخطر</th><th>البند</th><th style="text-align:left">المبلغ</th><th></th><th>ملاحظات</th></tr></thead><tbody>`;
-  ['high','mid','low'].forEach(k=>{const its=R.filter(r=>r.l===k);its.forEach((r,j)=>{
+  ['high','mid','low'].forEach(k=>{const its=R.filter(r=>r.l===k).sort((a,b)=>(b.v??-1)-(a.v??-1));its.forEach((r,j)=>{
     h+=`<tr class="it" data-i="${R.indexOf(r)}">${j===0?`<td class="lv" rowspan="${its.length+1}" style="background:${L[k].c}">${L[k].n}</td>`:''}<td><b>${r.n}</b></td>
       <td class="n" style="text-align:left;font-weight:700">${r.v==null?'<span class="nd">لا توجد بيانات</span>':fN(r.v)}</td>
       <td style="width:22%"><div class="bar"><div style="width:${r.v?r.v/mx*100:0}%;background:${L[k].c}"></div></div></td>
