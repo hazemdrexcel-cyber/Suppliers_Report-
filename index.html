@@ -97,7 +97,7 @@ table.rk .bar div{height:100%;border-radius:4px}
 .tip{background:#ffffff!important;color:#0f172a;border-color:rgba(13,148,136,.5)!important;box-shadow:0 8px 24px rgba(15,23,42,.18)}.tip b{color:#0d9488!important}
 .kpi .v{color:color-mix(in srgb,var(--c) 72%,#0f172a)!important}
 .dtbar input[type=search],.dtbar select,.btn{background:#f8fafc}
-</style>
+#mB td.clk{cursor:pointer;color:#0f766e!important;font-weight:600;text-decoration:underline dotted;text-underline-offset:4px}#mB td.clk *{color:inherit!important}#mB td.clk:hover{background:#fdf2f8}</style>
 </head>
 <body>
 <div class="wrap">
@@ -335,7 +335,7 @@ const mdl=document.getElementById('mdl');
 function closeM(){mdl.classList.remove('on')}
 document.getElementById('mX').onclick=closeM;mdl.onclick=e=>{if(e.target===mdl)closeM()};addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
 document.getElementById('mQ').oninput=()=>mDraw();
-function openM(title,sub,cols,rows,o={}){document.getElementById('mTb').style.display='';MD.back=o.back||null;MD.top=o.top||'';MD.onDraw=o.onDraw||null;MD.group=o.group??null;MD.cols=cols;MD.rows=rows;MD.sort=o.sort??-1;MD.dir=o.dir??-1;MD.hl=o.hl??null;MD.extra=o.extra||'';MD.noTot=o.noTot;
+function openM(title,sub,cols,rows,o={}){document.getElementById('mTb').style.display='';MD.back=o.back||null;MD.top=o.top||'';MD.onDraw=o.onDraw||null;MD.group=o.group??null;MD.cols=cols;MD.rows=rows;MD.sort=o.sort??-1;MD.dir=o.dir??-1;MD.hl=o.hl??null;MD.extra=o.extra||'';MD.noTot=o.noTot;MD.cell=o.cell||null;
   document.getElementById('mT').textContent=title;document.getElementById('mS').innerHTML=sub||'';document.getElementById('mbox').style.setProperty('--mc',o.color||'#2dd4bf');
   document.getElementById('mQ').value='';tip.style.opacity=0;mDraw();mdl.classList.add('on');}
 function mCell(v,c){if(v==null||v==='')return '—';if(c.n)return typeof v==='number'?(Math.abs(v)<0.005?'<span class="neu">0</span>':ISO(v.toLocaleString('en-US',{minimumFractionDigits:c.d??2,maximumFractionDigits:c.d??2}))):esc(v);if(c.p)return ISO((v*100).toFixed(1)+'%');return esc(v)}
@@ -345,7 +345,7 @@ function mDraw(){const q=NZ(document.getElementById('mQ').value.trim());let r=MD
   const sums=MD.cols.map((c,j)=>c.n&&!c.noSum?r.reduce((s,[x])=>s+(+x[j]||0),0):null);
   document.getElementById('mN').innerHTML=`${ISO(r.length.toLocaleString('en-US'))} سطر`;
   const th=MD.cols.map((c,j)=>`<th data-j="${j}" style="${c.n||c.p?'text-align:left':''}">${c.l} ${MD.sort===j?(MD.dir>0?'▲':'▼'):''}</th>`).join('');
-  const rowH=([x,i])=>`<tr class="${MD.hl===i?'hl':''}">${x.map((v,j)=>`<td class="${MD.cols[j].n||MD.cols[j].p?'n':''}">${mCell(v,MD.cols[j])}</td>`).join('')}</tr>`;
+  const rowH=([x,i])=>`<tr class="${MD.hl===i?'hl':''}">${x.map((v,j)=>`<td data-r="${i}" data-j="${j}" class="${MD.cols[j].n||MD.cols[j].p?'n':''}${MD.cell&&MD.cell(i,j)?' clk':''}" ${MD.cell&&MD.cell(i,j)?'title="اضغط لعرض التفاصيل"':''}>${mCell(v,MD.cols[j])}</td>`).join('')}</tr>`;
   let body;
   if(MD.group!=null&&r.length){const g=MD.group,order=[];const by={};r.forEach(it=>{const k=it[0][g];if(!by[k]){by[k]=[];order.push(k)}by[k].push(it)});
     const gT=MD.cols.map((c,j)=>c.n&&!c.noSum?r.reduce((s,[x])=>s+(+x[j]||0),0):null);let mj=MD.cols.findIndex(c=>c.n&&!c.noSum);if(mj>=0&&r.some(([x])=>x[mj]<0)&&r.some(([x])=>x[mj]>0))mj=-1;
@@ -355,6 +355,7 @@ function mDraw(){const q=NZ(document.getElementById('mQ').value.trim());let r=MD
   const ft=MD.noTot?'':`<tfoot><tr>${MD.cols.map((c,j)=>`<td class="${c.n?'n':''}">${j===0?'الإجمالي':(sums[j]!=null?mCell(sums[j],c):'')}</td>`).join('')}</tr></tfoot>`;
   document.getElementById('mB').innerHTML=MD.top+`<table class="d"><thead><tr>${th}</tr></thead><tbody>${body}</tbody>${ft}</table>`+(r.length>1500?`<p class="neu" style="font-size:12px;margin-top:6px">معروض أول 1,500 سطر — استخدم البحث للتضييق</p>`:'')+MD.extra;
   const bk=document.getElementById('mBack');if(bk&&MD.back)bk.onclick=MD.back;if(MD.onDraw)MD.onDraw();
+  if(MD.cell)document.querySelectorAll('#mB td.clk').forEach(td=>td.onclick=()=>{const f=MD.cell(+td.dataset.r,+td.dataset.j);if(f)f()});
   document.querySelectorAll('#mB th').forEach(h=>h.onclick=()=>{const j=+h.dataset.j;if(MD.sort===j)MD.dir*=-1;else{MD.sort=j;MD.dir=(MD.cols[j].n||MD.cols[j].p)?-1:1}mDraw()});}
 const coTxt=()=>S.co<0?'كل الشركات':D.cos[S.co];
 const srcM=(k,m)=>(EST[k]||[]).includes(m)?m-1:m;
@@ -420,8 +421,20 @@ function drillDiff(){const s=S.co<0?{rec:D.s33tot[0]}:D.s33.find(r=>r.co===D.cos
 function drillGD(){const m=S.m,rows=gdParts();
   openM(`إجمالي الدين العام – ${MO[m]} 2026`,coTxt()+' • البنوك + ديون الموردين + الضريبة والرواتب والإقامات',[{l:'المجموعة'},{l:'البند'},{l:'المبلغ',n:1}],rows,{color:'#fb923c',group:0});}
 function drill33(hl){const comp=D.comp&&D.comp.length?`<h5>تفاصيل التعويضات</h5><table class="d"><thead><tr><th>البيان</th><th style="text-align:left">المبلغ</th></tr></thead><tbody>${D.comp.map(c=>`<tr><td>${esc(c[0])}</td><td class="n">${mCell(c[1],{n:1})}</td></tr>`).join('')}</tbody><tfoot><tr><td>الإجمالي</td><td class="n">${mCell(D.comp.reduce((a,c)=>a+c[1],0),{n:1})}</td></tr></tfoot></table>`:'';
-  openM('تحليل مستحقات ومديونية الشركة',`ورقة «33» بتاريخ ${D.s33date}`,[{l:'البيان'},{l:'مستحقات الشركة الخارجية',n:1},{l:'مستحقات على الشركة',n:1},{l:'الفرق',n:1}],
-    D.s33.map(r=>[r.label,r.rec,r.pay,r.rec-r.pay]),{hl,extra:comp,color:'#f472b6'});}
+  openM('تحليل مستحقات ومديونية الشركة',`ورقة «33» بتاريخ ${D.s33date} • اضغط على أي رقم لعرض تفاصيله`,[{l:'البيان'},{l:'مستحقات الشركة الخارجية',n:1},{l:'مستحقات على الشركة',n:1},{l:'الفرق',n:1}],
+    D.s33.map(r=>[r.label,r.rec,r.pay,r.rec-r.pay]),{hl,extra:comp,color:'#f472b6',cell:(i,j)=>s33Cell(i,j)});}
+const BK33='<button class="btn" id="mBack" style="margin-top:10px">↩ جدول ورقة 33</button>';
+function s33Cell(i,j){const r=D.s33[i];if(!r||j<1)return null;const v=j===1?r.rec:j===2?r.pay:r.rec-r.pay;if(Math.abs(v)<0.005)return null;
+  if(j===1){if(r.cust)return()=>drillCust(r.cust,i);
+    if(/تعويض/.test(r.label)&&D.comp&&D.comp.length)return()=>openM('تفاصيل التعويضات',`ضمن مستحقات الشركة • ورقة «33» بتاريخ ${D.s33date}`,[{l:'البيان'},{l:'المبلغ',n:1}],D.comp.map(c=>[c[0],c[1]]),{sort:1,color:'#2dd4bf',extra:BK33,back:()=>drill33(i)});
+    return()=>openM(r.label,'قيمة مُدخلة يدويًا • ليس لها تفاصيل في الملف',[{l:'البيان'},{l:'المبلغ',n:1}],[[r.label,r.rec]],{color:'#2dd4bf',extra:BK33,back:()=>drill33(i)});}
+  if(j===2){if(r.label==='البنوك')return()=>{drillBank(D.bank.length-1);MD.extra+=BK33;MD.back=()=>drill33(i);mDraw()};
+    const ci=D.cos.indexOf(r.co);if(ci<0)return null;const lm=Math.max(...D.raw.map(x=>x[4]));
+    const rows=D.raw.filter(x=>x[4]===lm&&x[5]===ci&&x[3]>0.005).map(x=>[x[0],D.names[x[1]],x[3]]),sm=rows.reduce((a,x)=>a+x[2],0);
+    return()=>openM(`المستحق على ${r.label}`,`قيمة ورقة 33: ${fN(r.pay)} ريال • أرصدة الموردين الدائنة (${MO[lm]} 2026): ${fN(sm)} ريال`,[{l:'كود المورد'},{l:'اسم المورد'},{l:'رصيد دائن',n:1}],rows,{sort:2,color:'#f87171',extra:BK33,back:()=>drill33(i)});}
+  return()=>openM(`الفرق – ${r.label}`,'المستحقات − المستحق على الشركة • اضغط على الرقم للتفاصيل',[{l:'البند'},{l:'المبلغ',n:1}],[['مستحقات الشركة الخارجية',r.rec],['مستحقات على الشركة',-r.pay]],
+    {color:'#f472b6',extra:BK33,back:()=>drill33(i),cell:(k,jj)=>jj===1?s33Cell(i,k+1):null});}
+
 function drillCust(co,hl){const nm=co==='الاسفلت'?'الخلاطات':co;
   if(D.cust.noAging){const R=D.cust.rows.filter(x=>x[2]===co).map(x=>[x[0],x[1],x[3],x[4]||'']);
     return openM(`مديونيات العملاء – ${nm}`,`أرصدة العملاء (المستحق للشركة) • بتاريخ ${D.cust.date}`,[{l:'كود العميل'},{l:'اسم العميل'},{l:'الرصيد',n:1},{l:'ملاحظة'}],R,
