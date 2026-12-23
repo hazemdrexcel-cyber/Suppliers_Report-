@@ -136,9 +136,7 @@ table.ct{max-width:820px}table.ct tr.cr{cursor:pointer}table.ct tr.cr:hover td{b
     <div class="card"><h3><i></i>أعلى 10 دائن<small id="cTop"></small></h3><div class="list" id="lCr"></div></div>
     <div class="card"><h3 style="--c:var(--green)"><i></i>الإيرادات الشهرية 2026<small id="revSub"></small></h3><canvas id="cRev"></canvas></div>
     <div class="row3">
-    <div class="card"><h3 style="--c:var(--pink);font-size:13px"><i></i>تحليل مستحقات ومديونية الشركة (ورقة 33)<small>بالمليون • <span class="d33"></span></small></h3>
-      <div class="leg"><span><i style="background:var(--teal)"></i>مستحقات الشركة الخارجية</span><span><i style="background:var(--pink)"></i>مستحقات على الشركة</span></div>
-      <canvas id="c33" style="height:215px"></canvas></div>
+    <div class="card"><h3 style="--c:var(--pink)"><i></i>التصفيات الشهرية<small id="liqSub"></small></h3><canvas id="cLiq" style="height:235px"></canvas></div>
     <div class="card"><h3 style="--c:var(--red)"><i></i>أعمار الديون<small id="agSub"></small></h3><canvas id="cAg" style="height:235px"></canvas></div>
     <div class="card"><h3 style="--c:var(--amber)"><i></i>الالتزام حسب البنك<small id="bSub"></small></h3><canvas id="cBk" style="height:235px"></canvas></div>
     </div>
@@ -146,7 +144,6 @@ table.ct{max-width:820px}table.ct tr.cr{cursor:pointer}table.ct tr.cr:hover td{b
 </div>
   <div class="grid" style="max-width:1400px;margin:10px auto 0;width:calc(100% - 36px)">
     <div class="card" style="grid-column:1/-1"><h3 style="--c:#0d9488"><i></i>أرصدة البنوك اليومية<small id="cashSub"></small></h3><div id="cashPanel"></div></div>
-    <div class="card" style="grid-column:1/-1"><h3 style="--c:var(--pink)"><i></i>التصفيات الشهرية<small id="liqSub"></small></h3><canvas id="cLiq" style="height:230px"></canvas></div>
     <div class="card" style="grid-column:1/-1"><h3 style="--c:var(--blue)"><i></i>أقساط المعدات والسيارات والقروض<small id="instSub"></small></h3>
       <div id="instYr" style="margin-top:6px"></div><div class="leg" id="instLeg"></div><canvas id="cInst" style="height:240px"></canvas></div>
     <div class="card" style="grid-column:1/-1"><h3 style="--c:var(--red)"><i></i>القضايا التنفيذية<small id="caseSub"></small></h3>
@@ -270,7 +267,7 @@ function aging(){
     reg.push({x:cx,y:0,w:cw,h,tip:`<b>${AG[i]} يوم</b><br>${fN(q)} ريال<br>${ISO((q/t*100).toFixed(1)+'%')} من الإجمالي<br>السابقة: ${fN(pv[i])} ${pc(q,pv[i],true)}`,click:drillAging})});
 }
 
-function s33(){
+function s33(){if(!document.getElementById('c33'))return;
   const {x,w,h,reg}=setup(document.getElementById('c33'));const R=D.s33,n=R.length,cw=w/n,bw=Math.min(22,cw*.3);
   const mx=Math.max(...R.flatMap(r=>[r.rec,r.pay]))*1.15,P={t:28,b:36},Y=v=>P.t+(h-P.t-P.b)*(1-v/mx);
   const short=l=>l.replace('شركه ','').replace('شركة ','').replace('مستخلصات لم تثبت شهر 10 تقريبى','مستخلصات لم تثبت').trim();
@@ -531,14 +528,14 @@ function drillLiq(m,cum){const R=liqRows(m,!cum).map(r=>[r[2],r[1],r[4],r[5],r[6
 function drawLiq(){const cv=document.getElementById('cLiq');if(!cv||!LIQ.length)return;
   const has25=LIQ.some(r=>liqM(r)===-1),idx=[...(has25?[-1]:[]),...Array(NM).keys()];
   const sum=i=>liqRows(i,true).reduce((a,r)=>a+r[5],0),vals=idx.map(sum),cnt=idx.map(i=>liqRows(i,true).length);
-  const all=liqRows(NM-1).reduce((a,r)=>a+r[5],0);document.getElementById('liqSub').innerHTML=`${S.co<0?'كل الشركات':D.cos[S.co]} • الإجمالي ${fN(all)} ريال • ${ISO(liqRows(NM-1).length)} تصفية • حسب تاريخ التصفية • اضغط على أي شهر للتفاصيل`;
+  const all=liqRows(NM-1).reduce((a,r)=>a+r[5],0);document.getElementById('liqSub').innerHTML=`${S.co<0?'':D.cos[S.co]+' • '}الإجمالي ${fM(all)} • ${ISO(liqRows(NM-1).length)} تصفية`;
   const {x,w,h,reg}=setup(cv);const P={t:20,b:22,l:4,r:4},n=idx.length,cw=(w-P.l-P.r)/n,bw=Math.min(cw*.6,70),mx=Math.max(1,...vals)*1.15,Y=v=>P.t+(h-P.t-P.b)*(1-v/mx),y0=Y(0);
   x.strokeStyle='rgba(100,116,139,.35)';x.beginPath();x.moveTo(P.l,y0);x.lineTo(w-P.r,y0);x.stroke();
   idx.forEach((mi,k)=>{const v=vals[k],cx=P.l+cw*k,sel=mi===S.m;x.textAlign='center';
     if(sel){x.fillStyle='rgba(244,114,182,.08)';rr(x,cx+1,P.t-16,cw-2,h-P.t-P.b+16,6);x.fill()}
     x.fillStyle=sel?'#db2777':'#475569';x.textBaseline='top';x.font=(sel?'700 ':'')+'11px Cairo';x.fillText(mi<0?'2025':MO[mi],cx+cw/2,h-P.b+4);
     if(v>0){const top=Y(v);x.fillStyle='#f472b6';if(sel){x.shadowColor='#f472b6';x.shadowBlur=10}rr(x,cx+(cw-bw)/2,top,bw,y0-top,4);x.fill();x.shadowBlur=0;
-      x.fillStyle='#0f172a';x.font='700 10.5px Cairo';x.textBaseline='bottom';x.fillText(ISO(v>=1e6?(v/1e6).toFixed(2)+' م':Math.round(v/1e3)+' ألف'),cx+cw/2,top-3);
+      x.fillStyle='#0f172a';x.font='700 10.5px Cairo';x.textBaseline='bottom';x.fillText(fM(v),cx+cw/2,top-3);
       x.fillStyle='#fff';x.font='700 10px Cairo';x.textBaseline='top';if(y0-top>16)x.fillText(ISO(cnt[k]),cx+cw/2,top+3)}
     const br=S.co<0?[...new Set(liqRows(mi,true).map(r=>r[2]))].map(c=>[c,liqRows(mi,true).filter(r=>r[2]===c).reduce((a,r)=>a+r[5],0)]).sort((a,b)=>b[1]-a[1]).map(z=>`${z[0]}: ${fN(z[1])}`).join('<br>'):'';
     reg.push({x:cx,y:0,w:cw,h,tip:`<b>التصفيات – ${mi<0?'2025':MO[mi]+' 2026'}</b><br>${fN(v)} ريال • ${ISO(cnt[k])} تصفية${br?'<br>'+br:''}`,click:v>0?()=>drillLiq(mi,false):null})});}
